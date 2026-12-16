@@ -1,6 +1,6 @@
 # dsh-watch-kit-plugin
 
-> 给 DeepSeek Harness 的常驻巡检插件（v0.3.1）：按配置的间隔运行 checker，checker 只在「有事」时输出 `notify: true`，插件才唤醒 agent；其余时间零 token、零对话。
+> 给 DeepSeek Harness 的常驻巡检插件（v0.3.2）：按配置的间隔运行 checker，checker 只在「有事」时输出 `notify: true`，插件才唤醒 agent；其余时间零 token、零对话。
 >
 > 运行时事实源是 SQLite；配置与 DB 都在用户级 `$DSH_HOME`（默认 `~/.dsh`）的 `watch/` 下。watch 配置是一份 JSON 文件，编辑后由用户发送一次 `/watch-reload` 生效。
 
@@ -204,14 +204,14 @@ fi
 
 ## 开发
 
-架构、数据模型、调度/投递语义、Python `mailbox_core` 模块职责、测试与发布流程见 [`docs/development.md`](docs/development.md)。当前版本 **0.3.1**。
+架构、数据模型、调度/投递语义、Python `mailbox_core` 模块职责、测试与发布流程见 [`docs/development.md`](docs/development.md)。当前版本 **0.3.2**。
 
 ## 兼容性
 
 | 项 | 说明 |
 |---|---|
-| DSH | `^0.2.1-rc.3`（`engines.dsh`） |
-| Node | 使用 `node:sqlite`；DSH 0.2.1-rc.3 自带 Node 24.21（Node 22.x 的 sqlite 需要 flag，故要求 ≥24） |
+| DSH | `^0.3.0-rc.2`（`engines.dsh`） |
+| Node | 使用 `node:sqlite`；DSH 0.3.0-rc.2 自带 Node 24.x（Node 22.x 的 sqlite 需要 flag，故要求 ≥24） |
 | Python | 仅 mailbox 扩展需要，3.9+（实测 3.9.6 与 3.12）；插件本体是 Node |
 | 平台 | macOS / Linux（POSIX）；**Windows 未验证**：checker argv 不经过 shell 可跨平台执行，但 `.sh` checker 需要 bash，建议用 node/python 可执行文件 |
 | 依赖 | 无第三方运行时依赖；`@deepseek-ai/dsh-llm`、`dsh-tools`、`schemastery` 由 DSH 按 peerDependencies 提供 |

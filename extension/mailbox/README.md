@@ -15,7 +15,7 @@
 extension/mailbox/
 ├── mail.py                        # 入口：sys.path 引导 + 转调 mailbox_core.cli.main
 ├── mailbox_core/                  # Python 实现包
-│   ├── __init__.py                # __version__ = "0.3.1"
+│   ├── __init__.py                # __version__ = "0.3.2"
 │   ├── config.py / errors.py / text.py        # 路径与配置、错误、文本解码/裁剪
 │   ├── allowlist.py / locking.py / model.py   # allowlist、文件锁、状态与来源常量
 │   ├── imap.py / smtp.py                      # IMAP/SMTP 连接与收发

@@ -17,8 +17,9 @@ description: "dsh-watch-kit-plugin 使用入口：watch 配置（用户级 ~/.ds
 
 先读 README，再按用户的实际目标操作；不要凭空发明命令或沿用 v0.1 的旧命令。
 
-## 当前版本（0.3.1）的对外表面
+## 当前版本（0.3.2）的对外表面
 
+- 宿主：DSH `^0.3.0-rc.2`（`engines.dsh`）；0.3.2 是对 DSH 0.3.0-rc.2 的兼容性版本，对外表面与 0.3.1 相同
 - 配置：`<dshHome>/watch/watches.json`（默认 `~/.dsh/watch/watches.json`）；`configFile`/`dbFile` 可在 profile patch 显式覆盖，相对路径按 `$DSH_HOME` 解析
 - 运行时状态：`<dshHome>/watch/watch.db`（SQLite；**用户级，不跟随工作区**；旧版 `<workspace>/.dsh/watch/` 不自动迁移，见 CHANGELOG 0.2.4）
 - 命令：只有 `/watch-reload`（由用户在输入框发送，agent 不能代发）

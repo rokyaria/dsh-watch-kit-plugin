@@ -1,4 +1,4 @@
-# 开发与设计（v0.3.1）
+# 开发与设计（v0.3.2）
 
 本文面向要修改、审查或二次开发本插件的开发者；安装与日常使用见根目录
 [README](../README.md) 与 [install.md](../install.md)。行为以代码和测试为准，
@@ -465,21 +465,26 @@ DB 写失败不能导致整轮静默丢失等）。
 
 ## 11. 宿主 API 与打包约束
 
-在 DSH 0.2.1-rc.3（Electron 44.7 / Node 24.21）上验证过的关键事实：
+在 DSH 0.3.0-rc.2（Node 24.x）上验证过的关键事实（0.2.1-rc.3 时代逐条确认；0.3.2 针对 0.3.0-rc.2 重新核对下列 API，插件代码无需改动）：
 
 - **`node:sqlite` 可用**，无需 flag；`DatabaseSync` 同步、会阻塞 host 事件循环；
   WAL、`BEGIN IMMEDIATE`、`busy_timeout`、`user_version` 可用。DB 必须是真实
   文件系统路径，不能放 asar 内。
 - **`ctx.subprocess.spawn`**：argv/cwd/env/stdio/graceMs/signal 符合用法；`env`
-  值必须是字符串；`readFrom(0)` 返回 `{ text, lossy }`，必须检查 `lossy`；超时
-  由插件自己 `terminate()`。
+  值必须是字符串；`readFrom(0)` 返回 `{ text, lossy }`（0.3 起还有 `nextOffset`/`spillPath`），
+  必须检查 `lossy`；超时由插件自己 `terminate()`。
 - **`defineTool`**：`output: { schema: { type: 'json' }, render }` 合法；
-  `parameters` 必填；默认值在 `execute` 里实现。
+  `parameters` 必填；默认值在 `execute` 里实现。0.3 的 `ctx.tools.execute` 改为批次输入
+  （`{ calls: [...] }`），本插件只用 `ctx.tools.register`，不受影响。
 - **`ctx.commands.register`**：命令名匹配 `/^[a-z][a-z0-9_-]*$/`，`description`
   非空，handler 返回 `{kind:'success'|'error', text}`；invocation 里有 `agent` /
-  `signal`。
+  `signal`（0.3 起还有 `rawInput` / `attachments`；`agent.id === agent.session.id`）。
 - **`ctx.sessionController.list`**：`list(request, signal)` 返回
   `{items: SessionSummary[]}`；`signal` 类型上必须；visible ≠ unarchived。
+- **`ctx.sessionController.resolveAgent`**：`resolveAgent(sessionId)` 返回 `{ agent }` 或
+  `{ error }`；0.3 形状不变。
+- **`ctx.skills.register`**：嵌入式运行时 skill；0.3 仍支持，优先级为 project > runtime > user。
+- **`ctx.interval`**：返回 disposer；0.3 不变（`cordis-plugin-timer`）。
 - **`$DSH_HOME`**：运行时状态默认放 `$DSH_HOME/watch/`，不解析 workspace cwd。
 - **打包**：`@deepseek-ai/dsh-llm`、`dsh-tools`、`schemastery` 放
   `peerDependencies`（不是 `dependencies`），配合 `engines.dsh`；本地开发需要
@@ -503,7 +508,7 @@ python3 -m unittest discover -s test/python -v
 /usr/bin/python3 -m unittest discover -s test/python -v
 ```
 
-v0.3.1 的基线：Node 114 个测试、Python 262 个测试（3.12 / 3.9 双绿）。
+v0.3.2 的基线：Node 114 个测试、Python 262 个测试（3.12 / 3.9 双绿）。
 
 - Node：真实临时 `node:sqlite` DB + fake host；不依赖网络/真实会话；涉及
   `/watch-reload` 的测试把 `DSH_HOME` 指向临时目录；含一条 JS↔Python 的 mailbox
@@ -520,7 +525,7 @@ v0.3.1 的基线：Node 114 个测试、Python 262 个测试（3.12 / 3.9 双绿
 
 ---
 
-## 13. 已知缺陷与取舍（v0.3.1）
+## 13. 已知缺陷与取舍（v0.3.2）
 
 1. **补偿完整优先 + 自留预算/事件优先兜底**：渲染内部静默使用
    `maxBytes + 4096B` 的实际上限；仍放不下时优先保事件、把该 watch 补偿延后
@@ -563,6 +568,7 @@ v0.3.1 的基线：Node 114 个测试、Python 262 个测试（3.12 / 3.9 双绿
   `check --max-error-bytes`（插件透传 `limits.checker.maxErrorBytes`）与单轮
   FETCH 上限；mail.py 的 CLI/状态机/通知格式保持不变。升级不需要迁移数据，
   但如果你在自己的脚本里引用了旧模板路径，请改用 `examples/` 下的新路径。
+- v0.3.1 → v0.3.2：只更新宿主兼容声明（`engines.dsh` → `^0.3.0-rc.2`、peer/dev 依赖 → DSH 0.3.0-rc.2）。插件 config/数据/命令/工具无变化，无需迁移。
 
 ---
 

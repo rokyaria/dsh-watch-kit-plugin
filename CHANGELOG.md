@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.2 — 2026-12-16
+
+> 兼容性版本：DSH 0.3.0-rc.2。
+
+### Changed
+
+- `package.json`：版本 0.3.2；`engines.dsh` `^0.2.1-rc.3` → `^0.3.0-rc.2`（此前版本被 DSH 0.3.0-rc.2 判为 `incompatible-version` 而停用，插件行不加载）；`peerDependencies`/`devDependencies` 的 `@deepseek-ai/dsh-llm`、`dsh-tools` 升到 `0.3.0-rc.2`，`schemastery` 对齐 `3.20.0`。
+- 按 DSH 0.2.1-rc.3 → 0.3.0-rc.2 升级指南逐项核对插件用到的宿主 API，**插件代码无需改动**：
+  `ctx.commands.register`（invocation 仍含 `agent`，且 `agent.id === agent.session.id`）、`ctx.tools.register(defineTool(...))`、
+  `ctx.skills.register`（运行时 skill 仍支持；项目 > 运行时 > 用户）、`ctx.sessionController.list/resolveAgent`
+  （`SessionSummary` 字段与 `ApiSessionAgentResult` 形状不变）、`ctx.subprocess.spawn`（spawn spec 与 handle 不变）、
+  `ctx.interval` 仍返回 disposer、`createUserMessage` 的 `cordis-host-runner` source kind 仍有效。
+- 文档、安装手册与 `watch-kit` skill 的宿主口径更新到 DSH 0.3.0-rc.2 / 插件 0.3.2；mailbox `mailbox_core.__version__` 同步为 0.3.2。
+
+### Tests
+
+- 在 DSH 0.3.0-rc.2 的 devDependencies 下复跑：Node 114 个测试、Python 262 个测试（3.12 / 3.9 双绿）。
+
 ## 0.3.1 — 2026-10-29
 
 > 结构性重构版本：把 1659 行的单文件 mailbox 扩展拆成包，修掉一批稳定性/边界问题；
