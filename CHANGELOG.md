@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.3 — 2026-12-31
+
+> 兼容性版本：DSH 0.4.0-rc.2。
+
+### Changed
+
+- `package.json`：版本 0.3.3；`engines.dsh` `^0.3.0-rc.2` → `^0.4.0-rc.2`（此前版本被 DSH 0.4.0-rc.2 判为 `incompatible-version` 而停用）；`peerDependencies`/`devDependencies` 的 `@deepseek-ai/dsh-llm`、`dsh-tools` 升到 `0.4.0-rc.2`，`schemastery` 对齐 `3.21.0`。
+- DSH 0.4 把 Timer 服务迁到 `std:timer`（`ctx.timer` 移除，`ctx.interval()` 仍混入 ctx 但调用插件必须注入 `std:timer`）：插件的 `inject` 由 `timer` 改为 `std:timer`，否则插件不激活。
+- DSH 0.4 的 `ctx.sessionController.list` 改为 `list(signal)` 并直接返回 `SessionSummary[]`（0.3 为 `list(request, signal)` 返回 `{items}`）：`watch_sessions` 适配新签名与数组返回值，同时保留对 0.3 `{items}` 形态的兼容；`resolveAgent` 形状不变。
+- 按 DSH 0.3.0-rc.2 → 0.4.0-rc.2 升级指南逐项核对插件用到的宿主 API；`ctx.commands.register`、`defineTool` / `ctx.tools.register`、`ctx.skills.register`、`ctx.subprocess.spawn` 与 `createUserMessage` 用法不变。
+- 文档、安装手册与 `watch-kit` skill 更新到 DSH 0.4.0-rc.2 / 插件 0.3.3；mailbox `mailbox_core.__version__` 同步为 0.3.3。
+
+### Tests
+
+- 在 DSH 0.4.0-rc.2 的 devDependencies 下复跑：Node 115 个测试、Python 262 个测试（3.12 / 3.9 双绿）。
+
 ## 0.3.2 — 2026-12-16
 
 > 兼容性版本：DSH 0.3.0-rc.2。

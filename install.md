@@ -1,13 +1,13 @@
 # 安装、升级与卸载
 
-本文面向用户和 agent，只讲**怎么把 dsh-watch-kit-plugin 装进 DSH 并验证安装成功**；插件怎么用见 [README.md](README.md)，架构与开发说明见 [docs/development.md](docs/development.md)。当前版本 **0.3.2**，宿主口径为 **DSH 0.3.0-rc.2**。
+本文面向用户和 agent，只讲**怎么把 dsh-watch-kit-plugin 装进 DSH 并验证安装成功**；插件怎么用见 [README.md](README.md)，架构与开发说明见 [docs/development.md](docs/development.md)。当前版本 **0.3.3**，宿主口径为 **DSH 0.4.0-rc.2**。
 
 ## 1. 前置条件
 
 | 项 | 要求 |
 |---|---|
-| DSH | `^0.3.0-rc.2`（见 `package.json` 的 `engines.dsh`） |
-| Node | ≥24（DSH 0.3.0-rc.2 自带的 Node 24.x 即可；`node:sqlite` 无需 flag） |
+| DSH | `^0.4.0-rc.2`（见 `package.json` 的 `engines.dsh`） |
+| Node | ≥24（DSH 0.4.0-rc.2 自带的 Node 24.x 即可；`node:sqlite` 无需 flag） |
 | Python | 仅随包 mailbox 扩展需要，3.9+（实测 3.9.6 与 3.12）；不用 mailbox 功能时不需要 Python |
 | 平台 | macOS / Linux（POSIX）；**Windows 未验证** |
 | 网络/工具 | 能 `git clone`（或下载压缩包），并把仓库放到本地绝对路径 |
@@ -144,7 +144,7 @@ Web 默认 agent preset 是 `standard`，其中 `tool-plugin-manager` 默认禁�
 - **审批/权限问题**：`plugin_manager` 每个操作都需要 `danger-full-access` 或本次批准；`never`、拒绝、取消或审批渠道不可用时会直接不执行。批准只对本次调用生效。
 - **安装返回 `already-installed`**：先 `remove_bundle` 再 `install_bundle`。
 - **peer 依赖解析失败**：fresh clone 没有 `node_modules` 属正常，peer 由 DSH 从安装副本解析；不要用 `npm install` 去“修”它。
-- **输入框没有 `/watch-reload`**：插件未加载/未启用，或需要重启；确认 DSH 版本满足 `^0.3.0-rc.2`。
+- **输入框没有 `/watch-reload`**：插件未加载/未启用，或需要重启；确认 DSH 版本满足 `^0.4.0-rc.2`。
 - **`/watch-reload` 报“读取配置文件失败”**：`watches.json` 路径不存在（省略 `configFile` 时默认 `<dshHome>/watch/watches.json`，相对路径按 `$DSH_HOME` 解析）；首次使用需要先创建文件。
 - **`/watch-reload` 报 JSON/字段错误**：整份配置不生效、数据库不变；按返回的 `watches[i].xxx` 错误逐条修正后重发。
 - **watch 不运行**：检查 `enabled` 是否为 `true`、`target` 是否已绑定（省略 `target` 且无法确定当前会话时会报错）、DSH 是否在运行；用 `watch_runs` 看 `invoke` 是否增长。

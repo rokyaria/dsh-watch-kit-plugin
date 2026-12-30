@@ -164,7 +164,6 @@ test('watch_sessions maps every session (blank included), sorts and forwards exe
     const controller = new AbortController()
     const value = await toolNamed(tools, 'watch_sessions').execute({}, { signal: controller.signal })
     assert.equal(session.lists.length, 1)
-    assert.deepEqual(session.lists[0].params, {})
     assert.equal(session.lists[0].signal, controller.signal, 'exec.signal is forwarded to sessionController.list')
     assert.deepEqual(value.sessions, [
       { sessionId: 's-blank', cwd: null, updatedAt: 5_000, running: false, agentAvailable: true, blank: true, origin: null, parentSessionId: null },
@@ -181,7 +180,7 @@ test('watch_sessions maps every session (blank included), sorts and forwards exe
 test('watch_sessions caps at 50 (truncated) and degrades gracefully when list fails', async () => {
   const many = Array.from({ length: 55 }, (_, index) => ({ sessionId: `s${index}`, updatedAt: 1_000 + index }))
   let seenSignal
-  await withTools({ list: async (_params, signal) => { seenSignal = signal; return { items: many } } }, async ({ tools }) => {
+  await withTools({ list: async (signal) => { seenSignal = signal; return many } }, async ({ tools }) => {
     const tool = toolNamed(tools, 'watch_sessions')
     const value = await tool.execute({})
     assert.ok(seenSignal instanceof AbortSignal, 'default signal is an AbortSignal timeout')
@@ -199,6 +198,14 @@ test('watch_sessions caps at 50 (truncated) and degrades gracefully when list fa
     assert.equal(value.truncated, false)
     assert.match(value.error, /session list boom/)
     assert.match(rendered(tool, value), /查询会话失败：session list boom/)
+  })
+})
+
+test('watch_sessions still accepts the DSH 0.3 { items } wrapper', async () => {
+  const sessions = [{ sessionId: 's-legacy', updatedAt: 2_000, running: false, cwd: '/legacy' }]
+  await withTools({ list: async () => ({ items: sessions }) }, async ({ tools }) => {
+    const value = await toolNamed(tools, 'watch_sessions').execute({})
+    assert.deepEqual(value.sessions.map((item) => item.sessionId), ['s-legacy'])
   })
 })
 

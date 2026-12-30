@@ -1,6 +1,6 @@
 {
   "name": "dsh-watch-kit-plugin",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Minimal SQLite-backed watch scheduler for DeepSeek Harness: polls checkers and wakes the bound session only when a checker returns a notify event.",
   "keywords": [
     "dsh",
@@ -40,17 +40,17 @@
   },
   "engines": {
     "node": ">=24.0.0",
-    "dsh": "^0.3.0-rc.2"
+    "dsh": "^0.4.0-rc.2"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-llm": "^0.3.0-rc.2",
-    "@deepseek-ai/dsh-tools": "^0.3.0-rc.2",
-    "@deepseek-ai/schemastery": "^3.20.0"
+    "@deepseek-ai/dsh-llm": "^0.4.0-rc.2",
+    "@deepseek-ai/dsh-tools": "^0.4.0-rc.2",
+    "@deepseek-ai/schemastery": "^3.21.0"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-llm": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-tools": "0.3.0-rc.2",
-    "@deepseek-ai/schemastery": "~3.20.0"
+    "@deepseek-ai/dsh-llm": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-tools": "0.4.0-rc.2",
+    "@deepseek-ai/schemastery": "~3.21.0"
   },
   "files": [
     "lib",

@@ -109,8 +109,8 @@ export function messageText(message) {
 
 /**
  * Fake sessionController. resolveAgent returns a collecting agent unless the
- * plan says 'throw'/'error'; list() returns the provided sessions (or a
- * {sessions} wrapper — both are accepted shapes by the tests).
+ * plan says 'throw'/'error'; list() matches DSH 0.4's `list(signal)` shape and
+ * returns the provided sessions array directly.
  */
 export function makeSession({ sessions = [], failPlan = [] } = {}) {
   const wakes = []
@@ -125,9 +125,9 @@ export function makeSession({ sessions = [], failPlan = [] } = {}) {
       if (step === 'error') return { error: new Error(`session ${target} unavailable`) }
       return { agent: { id: target, followup: (message) => wakes.push({ target, message, text: messageText(message) }) } }
     },
-    async list(params, signal) {
-      lists.push({ params, signal })
-      return { items: sessions }
+    async list(signal) {
+      lists.push({ signal })
+      return sessions
     },
   }
   return { sessionController, wakes, resolutions, lists }

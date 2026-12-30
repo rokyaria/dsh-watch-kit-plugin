@@ -1,4 +1,4 @@
-# 开发与设计（v0.3.2）
+# 开发与设计（v0.3.3）
 
 本文面向要修改、审查或二次开发本插件的开发者；安装与日常使用见根目录
 [README](../README.md) 与 [install.md](../install.md)。行为以代码和测试为准，
@@ -465,7 +465,7 @@ DB 写失败不能导致整轮静默丢失等）。
 
 ## 11. 宿主 API 与打包约束
 
-在 DSH 0.3.0-rc.2（Node 24.x）上验证过的关键事实（0.2.1-rc.3 时代逐条确认；0.3.2 针对 0.3.0-rc.2 重新核对下列 API，插件代码无需改动）：
+在 DSH 0.4.0-rc.2（Node 24.x）上验证过的关键事实（0.2.1-rc.3 时代逐条确认；0.3.2 针对 0.3.0-rc.2 核对；0.3.3 针对 0.4.0-rc.2 重新核对并完成下列 API 适配）：
 
 - **`node:sqlite` 可用**，无需 flag；`DatabaseSync` 同步、会阻塞 host 事件循环；
   WAL、`BEGIN IMMEDIATE`、`busy_timeout`、`user_version` 可用。DB 必须是真实
@@ -478,13 +478,15 @@ DB 写失败不能导致整轮静默丢失等）。
   （`{ calls: [...] }`），本插件只用 `ctx.tools.register`，不受影响。
 - **`ctx.commands.register`**：命令名匹配 `/^[a-z][a-z0-9_-]*$/`，`description`
   非空，handler 返回 `{kind:'success'|'error', text}`；invocation 里有 `agent` /
-  `signal`（0.3 起还有 `rawInput` / `attachments`；`agent.id === agent.session.id`）。
-- **`ctx.sessionController.list`**：`list(request, signal)` 返回
-  `{items: SessionSummary[]}`；`signal` 类型上必须；visible ≠ unarchived。
+  `signal`（0.3 起还有 `rawInput` / `attachments`；`agent.id === agent.session.id`；0.4 不变）。
+- **`ctx.sessionController.list`**：0.4 改为 `list(signal)`，直接返回
+  `SessionSummary[]`（0.3 是 `list(request, signal)` 返回 `{items: SessionSummary[]}`）；
+  `signal` 可选；visible ≠ unarchived。`watch_sessions` 以数组为主并兼容 `{items}`。
 - **`ctx.sessionController.resolveAgent`**：`resolveAgent(sessionId)` 返回 `{ agent }` 或
-  `{ error }`；0.3 形状不变。
+  `{ error }`；0.3 / 0.4 形状不变。
 - **`ctx.skills.register`**：嵌入式运行时 skill；0.3 仍支持，优先级为 project > runtime > user。
-- **`ctx.interval`**：返回 disposer；0.3 不变（`cordis-plugin-timer`）。
+- **`ctx.interval`**：返回 disposer；0.4 仍混入 ctx，但调用插件必须注入 `std:timer`
+  （Timer 服务键由 `timer` 迁到 `std:timer`，`ctx.timer` 移除）；插件的 `inject` 已随之更新。
 - **`$DSH_HOME`**：运行时状态默认放 `$DSH_HOME/watch/`，不解析 workspace cwd。
 - **打包**：`@deepseek-ai/dsh-llm`、`dsh-tools`、`schemastery` 放
   `peerDependencies`（不是 `dependencies`），配合 `engines.dsh`；本地开发需要
@@ -508,7 +510,7 @@ python3 -m unittest discover -s test/python -v
 /usr/bin/python3 -m unittest discover -s test/python -v
 ```
 
-v0.3.2 的基线：Node 114 个测试、Python 262 个测试（3.12 / 3.9 双绿）。
+v0.3.3 的基线：Node 115 个测试、Python 262 个测试（3.12 / 3.9 双绿）。
 
 - Node：真实临时 `node:sqlite` DB + fake host；不依赖网络/真实会话；涉及
   `/watch-reload` 的测试把 `DSH_HOME` 指向临时目录；含一条 JS↔Python 的 mailbox
@@ -525,7 +527,7 @@ v0.3.2 的基线：Node 114 个测试、Python 262 个测试（3.12 / 3.9 双绿
 
 ---
 
-## 13. 已知缺陷与取舍（v0.3.2）
+## 13. 已知缺陷与取舍（v0.3.3）
 
 1. **补偿完整优先 + 自留预算/事件优先兜底**：渲染内部静默使用
    `maxBytes + 4096B` 的实际上限；仍放不下时优先保事件、把该 watch 补偿延后
@@ -569,6 +571,7 @@ v0.3.2 的基线：Node 114 个测试、Python 262 个测试（3.12 / 3.9 双绿
   FETCH 上限；mail.py 的 CLI/状态机/通知格式保持不变。升级不需要迁移数据，
   但如果你在自己的脚本里引用了旧模板路径，请改用 `examples/` 下的新路径。
 - v0.3.1 → v0.3.2：只更新宿主兼容声明（`engines.dsh` → `^0.3.0-rc.2`、peer/dev 依赖 → DSH 0.3.0-rc.2）。插件 config/数据/命令/工具无变化，无需迁移。
+- v0.3.2 → v0.3.3：DSH 0.4.0-rc.2 兼容。`engines.dsh` → `^0.4.0-rc.2`；`inject` 的 `timer` → `std:timer`（DSH 0.4 的 Timer 服务迁移）；`ctx.sessionController.list` 适配 0.4 的 `list(signal) → SessionSummary[]`（保留 0.3 `{items}` 兼容）。config/数据/命令/工具契约不变，无需迁移。
 
 ---
 

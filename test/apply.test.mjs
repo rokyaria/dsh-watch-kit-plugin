@@ -54,7 +54,7 @@ const logText = (host) => host.logger.lines.map((line) => line.message).join('\n
 
 test('exports the plugin name, inject list and Config defaults', () => {
   assert.equal(name, 'watch')
-  assert.deepEqual(inject, ['commands', 'tools', 'skills', 'sessionController', 'subprocess', 'timer'])
+  assert.deepEqual(inject, ['commands', 'tools', 'skills', 'sessionController', 'subprocess', 'std:timer'])
   assert.deepEqual(Config({}), { pollIntervalMs: DEFAULT_POLL_MS, configFile: '', dbFile: '', limits: DEFAULT_LIMITS })
   assert.throws(() => Config({ pollIntervalMs: 999 }), /pollIntervalMs/)
   assert.equal(Config({ limits: { checker: { maxStdoutBytes: 8192 } } }).limits.checker.maxStdoutBytes, 8192)
